@@ -1,0 +1,53 @@
+name: Release installer
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-release:
+    name: Build installer and publish release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Inno Setup 7
+        shell: pwsh
+        run: >-
+          winget install --id JRSoftware.InnoSetup.7 --exact --version 7.1.1
+          --silent --accept-package-agreements --accept-source-agreements
+          --disable-interactivity
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          & powershell -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1 -Version $version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $asset = 'installer/out/Far_XIII-setup.exe'
+          if (-not (Test-Path $asset)) { throw "Installer not found: $asset" }
+
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Far XIII $tag" --generate-notes --verify-tag
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

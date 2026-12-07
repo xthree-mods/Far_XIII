@@ -1,123 +1,134 @@
 # Far XIII
 
-Конфигуратор существующей установки **Far Manager 3**: добавляет цветовую схему XIII, профиль Windows Terminal, рекомендуемые настройки терминала и набор x64-плагинов.
+A configurator for an existing **Far Manager 3** installation. It installs the XIII color scheme, adds a Windows Terminal profile, applies opinionated Windows Terminal defaults, and copies a set of x64 Far plugins.
 
-Far Manager сам не устанавливается — инсталлятор только настраивает уже существующую installed или portable копию.
+Far Manager itself is **not** installed. The installer only configures an existing installed or portable copy.
 
-## Возможности
+## Features
 
-- автоматический поиск `Far.exe` или ручной выбор папки;
-- поддержка installed и portable-копий Far Manager 3;
-- создание backup конфигурации Far перед импортом цветов;
-- импорт `[XIII]_colors.farconfig`;
-- добавление профиля Far Manager в Windows Terminal через JSON Fragment;
-- установка Far-профиля как `defaultProfile` в Windows Terminal;
-- настройка запуска, копирования, предупреждений и keybindings Windows Terminal;
-- копирование bundled x64-плагинов в `Far\Plugins`.
+- automatically detects `Far.exe` or lets the user select its folder;
+- supports installed and portable copies of Far Manager 3;
+- exports a backup of the current Far configuration before importing colors;
+- imports `[XIII]_colors.farconfig`;
+- adds a Far Manager profile to Windows Terminal through a JSON Fragment;
+- optionally sets the Far profile as the Windows Terminal `defaultProfile`;
+- configures Windows Terminal startup, clipboard, warning, and keybinding behavior;
+- copies bundled x64 plugins into `Far\Plugins`.
 
-SF Mono не распространяется инсталлятором. В профиле Windows Terminal используется fallback-список `SF Mono, Cascadia Mono`: если SF Mono уже установлен, будет использоваться он, иначе — Cascadia Mono из Windows Terminal.
+SF Mono is **not** distributed with the installer. The Windows Terminal profile uses the fallback font list `SF Mono, Cascadia Mono`: SF Mono is used when it is already installed, otherwise Windows Terminal falls back to Cascadia Mono.
 
-## Требования
+## Requirements
 
-- Windows 10 или новее;
+- Windows 10 or newer;
 - Far Manager 3;
-- x64 Far Manager для bundled plugins;
-- Windows Terminal, если нужен профиль/настройки терминала;
-- Inno Setup 7 — только для сборки инсталлятора из исходников.
+- x64 Far Manager for the bundled plugins;
+- Windows Terminal if the terminal profile/settings components are selected;
+- Inno Setup 7, only when building the installer from source.
 
-## Установка
+## Installation
 
-1. Закройте все окна Far Manager.
-2. Запустите `Far_XIII-setup.exe`.
-3. Выберите нужные компоненты:
+1. Close all running Far Manager windows.
+2. Run `Far_XIII-setup.exe`.
+3. Select the desired components:
    - Windows Terminal profile;
    - Windows Terminal settings;
    - XIII color scheme;
    - bundled plugins.
-4. Проверьте или укажите папку, содержащую `Far.exe`.
+4. Confirm or select the folder containing `Far.exe`.
 
-Если Far установлен в `Program Files`, копирование плагинов может потребовать повышенных прав. Portable-копия в пользовательской папке обычно не требует elevation.
+If Far Manager is installed in `Program Files`, copying plugins may require elevated permissions. A portable copy in a user-writable folder normally does not require elevation.
 
-### Silent install
+### Silent installation
 
 ```cmd
 Far_XIII-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /FARDIR="C:\Path\To\Far" /COMPONENTS="wt,wtsettings,colors,plugins"
 ```
 
-Дополнительно можно указать:
+Optional parameters:
 
 ```cmd
 /DIR="C:\Path\To\FarXIII" /LOG="C:\Path\setup.log"
 ```
 
-`/ALLOWRUNNINGFAR` отключает проверку запущенного Far и предназначен только для controlled tests: запущенный Far может перезаписать импортированные настройки или держать plugin DLL заблокированными.
+`/ALLOWRUNNINGFAR` bypasses the running-Far safety check and should only be used in controlled tests. A running Far instance can overwrite the imported settings when it exits or keep plugin DLLs locked.
 
-## Что изменяется в Windows Terminal
+## Windows Terminal changes
 
-Профиль создаётся как JSON Fragment:
+The profile is installed as a JSON Fragment:
 
 ```text
 %LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\FarXIII\far_profile.json
 ```
 
-Fragments не умеют изменять глобальные настройки, поэтому компонент `wtsettings` дополнительно редактирует существующие `settings.json` stable/preview/canary/unpackaged копий Windows Terminal:
+JSON Fragments cannot change global Windows Terminal settings. The `wtsettings` component therefore edits existing stable/preview/canary/unpackaged `settings.json` files directly:
 
 - `defaultProfile` — Far Manager;
 - `launchMode` — `maximized`;
 - `copyOnSelect` — `true`;
 - `warning.confirmCloseAllTabs` — `false`;
 - `warning.multiLinePaste` — `never`;
-- keybindings для copy/paste/duplicate pane/fullscreen.
+- copy/paste/duplicate-pane/fullscreen keybindings.
 
-Перед записью рядом с каждым `settings.json` создаётся backup:
+Before writing each file, the installer creates a backup next to it:
 
 ```text
 settings.json.bak-yyyyMMdd-HHmmss
 ```
 
-PowerShell 5.1 не сохраняет JSONC-комментарии при перезаписи JSON, поэтому backup является исходной копией файла.
+PowerShell 5.1 cannot preserve JSONC comments when rewriting JSON, so the backup is the authoritative pre-installation copy.
 
-Если SF Mono найден в системе, в `profiles.defaults` также записываются:
+When SF Mono is installed, `profiles.defaults` is additionally configured with:
 
 - `background: #162130`;
 - `colorScheme: Dimidium`;
 - `font.face: SF Mono`;
 - `font.size: 11`.
 
-## Плагины
+## Bundled plugins
 
-Bundled plugins копируются рекурсивно в:
+The bundled plugins are copied recursively to:
 
 ```text
-<выбранная папка Far>\Plugins
+<selected Far folder>\Plugins
 ```
 
-Сейчас включены только x64 builds:
+Only x64 builds are currently included:
 
-| Плагин | Лицензия | Исходный код |
+| Plugin | License | Corresponding source / upstream |
 |---|---|---|
 | AdvCmpEx | BSD 3-Clause | https://github.com/FarPlugins/AdvCmpEx |
 | VisRen | BSD 3-Clause | https://github.com/FarPlugins/VisRen |
 | FileCopyEx3 | GPL-3.0-or-later | https://github.com/michaellukashov/filecopyex3 |
 | TorrentInfo | GPL-3.0-or-later | https://svn.code.sf.net/p/farplugs/code/TorrentInfo/ |
 
-Плагины остаются объектами своих собственных лицензий. Ссылки на corresponding source для GPL-компонентов приведены в таблице выше. Копия этих notices и полный текст GPL-3.0 также находятся в `assets/far/plugins` и копируются вместе с плагинами при установке.
+The plugins remain under their own licenses. The table above provides corresponding-source links for the GPL components. Copies of these notices and the complete GPL-3.0 license text are stored in `assets/far/plugins` and copied together with the plugins during installation.
 
-## Uninstall
+## Uninstallation
 
-Uninstall удаляет:
+The uninstaller removes:
 
-- файлы самого инсталлятора;
-- установленные bundled plugin files;
-- Windows Terminal fragment `FarXIII`.
+- files installed by Far XIII itself;
+- bundled plugin files installed by the installer;
+- the `FarXIII` Windows Terminal fragment.
 
-Uninstall намеренно не удаляет и не откатывает:
+The uninstaller intentionally does not remove or roll back:
 
-- импортированную цветовую схему Far;
-- backup файлы;
-- глобальные изменения `settings.json` Windows Terminal.
+- the imported Far color scheme;
+- backup files;
+- global Windows Terminal `settings.json` changes.
 
-## Сборка
+## Releases
+
+GitHub Actions builds the installer for version tags matching `v*.*.*` and attaches `Far_XIII-setup.exe` to the corresponding GitHub Release.
+
+To publish a release, tag a commit and push the tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+## Building locally
 
 ```powershell
 git clone https://github.com/xthree-mods/Far_XIII.git
@@ -125,15 +136,15 @@ cd Far_XIII
 powershell -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1 -Version 0.1.0
 ```
 
-Результат:
+Output:
 
 ```text
 installer/out/Far_XIII-setup.exe
 ```
 
-Папка `installer/out` не хранится в git.
+The `installer/out` directory is ignored by git.
 
-## Структура
+## Repository layout
 
 ```text
 assets/
@@ -146,10 +157,13 @@ assets/
 installer/
   Far_XIII.iss
   build.ps1
+.github/
+  workflows/
+    release.yml
 ```
 
-## Лицензия
+## License
 
-Оригинальные installer scripts, PowerShell helpers и конфигурация XIII распространяются под **GPL-3.0-or-later**. Полный текст лицензии: [LICENSE](LICENSE).
+The original installer scripts, PowerShell helpers, and XIII configuration are distributed under **GPL-3.0-or-later**. See [LICENSE](LICENSE).
 
-Third-party plugins в `assets/far/plugins` распространяются под их собственными лицензиями, указанными выше и/или в сопроводительных файлах плагинов. Far Manager и Windows Terminal также являются отдельными продуктами с собственными лицензиями.
+Third-party plugins in `assets/far/plugins` are distributed under their own licenses, as shown above and/or in the files accompanying each plugin. Far Manager and Windows Terminal are separate products with their own licenses.
