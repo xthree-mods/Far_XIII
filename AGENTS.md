@@ -17,3 +17,10 @@ Useful silent-install parameters for testing:
 `/ALLOWRUNNINGFAR` bypasses the running-Far safety check and should only be used in controlled tests.
 
 Far Manager 3 uses `-import` and `-export` command-line switches. The installer exports a full `.farconfig` backup into `%LOCALAPPDATA%\Far XIII\backups` before importing the XIII colors.
+
+Windows Terminal notes:
+
+- JSON fragments can only contribute profiles and color schemes. Global settings such as `defaultProfile`, `launchMode`, `copyOnSelect`, warning behavior, and keybindings are merged by `assets/wt/Update-WTSettings.ps1` directly into every existing stable/preview/canary/unpackaged `settings.json` found under `%LOCALAPPDATA%`.
+- Before rewriting a settings file, the script creates `settings.json.bak-yyyyMMdd-HHmmss` next to it. PowerShell 5.1 cannot preserve JSONC comments when rewriting JSON, so the backup is the authoritative pre-install copy.
+- If SF Mono is registered in HKCU/HKLM Fonts (or matching `SFMono*` files exist in user/system font directories), the script also writes `profiles.defaults` with background `#162130`, color scheme `Dimidium`, and font `SF Mono` size 11. Otherwise it leaves `profiles.defaults` unchanged; the fragment itself uses the fallback face list `SF Mono, Cascadia Mono`.
+- For controlled end-to-end tests, run the installer with `APPDATA` and `LOCALAPPDATA` pointed at temporary Windows-style paths. The WT scripts honor those environment variables. In Git Bash, prefix the setup command with `MSYS2_ARG_CONV_EXCL='*'` so Inno switches such as `/VERYSILENT` are not rewritten to Git paths.

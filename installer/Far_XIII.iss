@@ -28,11 +28,13 @@ WelcomeLabel2=This will configure an existing Far Manager installation.%n%nThe i
 
 [Components]
 Name: "wt"; Description: "Add a Windows Terminal profile for Far Manager"; Types: full custom
+Name: "wtsettings"; Description: "Configure Windows Terminal defaults, keybindings, and the Far profile as default"; Types: full custom
 Name: "colors"; Description: "Import the XIII color scheme into Far Manager"; Types: full custom
 
 [Files]
 Source: "..\assets\far\[XIII]_colors.farconfig"; DestDir: "{app}\far"; Components: colors; Flags: ignoreversion
-Source: "..\assets\wt\Install-WTFragment.ps1"; DestDir: "{app}\wt"; Components: wt; Flags: ignoreversion
+Source: "..\assets\wt\Install-WTFragment.ps1"; DestDir: "{app}\wt"; Components: wt wtsettings; Flags: ignoreversion
+Source: "..\assets\wt\Update-WTSettings.ps1"; DestDir: "{app}\wt"; Components: wtsettings; Flags: ignoreversion
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Microsoft\Windows Terminal\Fragments\FarXIII"
@@ -308,11 +310,24 @@ end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo,
   MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  WTInfo: string;
 begin
+  WTInfo := '';
+  if WizardIsComponentSelected('wt') or WizardIsComponentSelected('wtsettings') then
+    WTInfo := 'Windows Terminal profile:' + NewLine + Space +
+      ExpandConstant('{localappdata}\Microsoft\Windows Terminal\Fragments\FarXIII');
+  if WizardIsComponentSelected('wtsettings') then begin
+    if WTInfo <> '' then
+      WTInfo := WTInfo + NewLine + NewLine;
+    WTInfo := WTInfo + 'Windows Terminal settings:' + NewLine + Space +
+      'Far profile set as default; startup and keybinding preferences configured';
+  end;
+  if WTInfo <> '' then
+    WTInfo := WTInfo + NewLine + NewLine;
+
   Result := 'Far Manager:' + NewLine + Space + FarDir + NewLine + NewLine +
-            'Windows Terminal profile:' + NewLine + Space +
-            ExpandConstant('{localappdata}\Microsoft\Windows Terminal\Fragments\FarXIII') +
-            NewLine + NewLine + MemoComponentsInfo;
+            WTInfo + MemoComponentsInfo;
 end;
 
 function RunPowerShellScript(const Script, Arguments: string): Boolean;
@@ -364,11 +379,18 @@ var
 begin
   if CurStep <> ssPostInstall then exit;
 
-  if WizardIsComponentSelected('wt') then begin
+  if WizardIsComponentSelected('wt') or WizardIsComponentSelected('wtsettings') then begin
     Script := ExpandConstant('{app}\wt\Install-WTFragment.ps1');
     Arguments := '-FarExe "' + FarExe('') + '"';
     if not RunPowerShellScript(Script, Arguments) then
       MsgBox('Unable to create the Windows Terminal profile fragment. Details are in the setup log.',
+        mbError, MB_OK);
+  end;
+
+  if WizardIsComponentSelected('wtsettings') then begin
+    Script := ExpandConstant('{app}\wt\Update-WTSettings.ps1');
+    if not RunPowerShellScript(Script, '') then
+      MsgBox('Unable to update the Windows Terminal settings. Details are in the setup log.',
         mbError, MB_OK);
   end;
 
