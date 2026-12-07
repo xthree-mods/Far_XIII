@@ -1,8 +1,8 @@
-# Far XIII
+# Far XIII Mod
 
-A configurator for an existing **Far Manager 3** installation. It installs the XIII color scheme, adds a Windows Terminal profile, applies opinionated Windows Terminal defaults, and copies a set of x64 Far plugins.
+A configurator for an existing **Far Manager 3 x64** installation. It installs XIII config with custom color scheme, adds a Windows Terminal profile, applies opinionated Windows Terminal defaults, and copies a set of x64 Far plugins.
 
-Far Manager itself is **not** installed. The installer only configures an existing installed or portable copy.
+**Far Manager 3 x64** itself is not bundled (redistribution is not permitted). The installer only configures an existing installed or portable copy.
 
 ## Features
 
@@ -20,8 +20,7 @@ SF Mono is **not** distributed with the installer. The Windows Terminal profile 
 ## Requirements
 
 - Windows 10 or newer;
-- Far Manager 3;
-- x64 Far Manager for the bundled plugins;
+- Far Manager 3 x64, installed or portable — get it at https://www.farmanager.com/download.php
 - Windows Terminal if the terminal profile/settings components are selected;
 - Inno Setup 7, only when building the installer from source.
 
