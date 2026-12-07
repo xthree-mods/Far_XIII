@@ -24,15 +24,17 @@ Uninstallable=yes
 UninstallDisplayName={#APPNAME}
 
 [Messages]
-WelcomeLabel2=This will configure an existing Far Manager installation.%n%nThe installer can add a Windows Terminal profile and import the XIII color scheme. Far Manager itself is not installed.
+WelcomeLabel2=This will configure an existing Far Manager installation.%n%nThe installer can add a Windows Terminal profile, import the XIII color scheme, and copy bundled plugins. Far Manager itself is not installed.
 
 [Components]
 Name: "wt"; Description: "Add a Windows Terminal profile for Far Manager"; Types: full custom
 Name: "wtsettings"; Description: "Configure Windows Terminal defaults, keybindings, and the Far profile as default"; Types: full custom
 Name: "colors"; Description: "Import the XIII color scheme into Far Manager"; Types: full custom
+Name: "plugins"; Description: "Copy bundled plugins into the selected Far Manager Plugins folder"; Types: full custom
 
 [Files]
 Source: "..\assets\far\[XIII]_colors.farconfig"; DestDir: "{app}\far"; Components: colors; Flags: ignoreversion
+Source: "..\assets\far\plugins\*"; DestDir: "{code:FarPluginsDir}"; Components: plugins; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\assets\wt\Install-WTFragment.ps1"; DestDir: "{app}\wt"; Components: wt wtsettings; Flags: ignoreversion
 Source: "..\assets\wt\Update-WTSettings.ps1"; DestDir: "{app}\wt"; Components: wtsettings; Flags: ignoreversion
 
@@ -153,6 +155,11 @@ begin
   Result := FarDir + '\Far.exe';
 end;
 
+function FarPluginsDir(Param: string): string;
+begin
+  Result := FarDir + '\Plugins';
+end;
+
 function GetCmdParamValue(const Name: string): string;
 var
   I: Integer;
@@ -212,6 +219,31 @@ begin
     '-NoProfile -ExecutionPolicy Bypass -Command "if (Get-Process Far -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"',
     '', SW_HIDE, ewWaitUntilTerminated, Rc);
   Result := Rc = 0;
+end;
+
+function CanWriteToPluginsDir(const Dir: string): Boolean;
+var
+  TestDir, TestFile: string;
+  I: Integer;
+begin
+  Result := False;
+  TestDir := Dir + '\Plugins';
+  if not DirExists(TestDir) then
+    TestDir := Dir;
+
+  TestFile := '';
+  for I := 0 to 99 do begin
+    TestFile := TestDir + '\farxiii-write-test-' + IntToStr(I) + '.tmp';
+    if not FileExists(TestFile) then
+      break;
+    TestFile := '';
+  end;
+  if TestFile = '' then exit;
+
+  if SaveStringToFile(TestFile, 'test', False) then begin
+    DeleteFile(TestFile);
+    Result := True;
+  end;
 end;
 
 procedure OnBrowse(Sender: TObject);
@@ -296,12 +328,22 @@ begin
     exit;
   end;
 
-  if WizardIsComponentSelected('colors') and IsFarRunning() and
-      not HasCmdParam('ALLOWRUNNINGFAR') then begin
-    MsgBox('Far Manager is currently running. Close it before continuing; otherwise it can overwrite the imported settings when exiting.',
+  if (WizardIsComponentSelected('colors') or WizardIsComponentSelected('plugins')) and
+      IsFarRunning() and not HasCmdParam('ALLOWRUNNINGFAR') then begin
+    MsgBox('Far Manager is currently running. Close it before continuing; otherwise it can overwrite the imported settings or keep plugin files locked.',
       mbError, MB_OK);
     Result := False;
     exit;
+  end;
+
+  if WizardIsComponentSelected('plugins') then begin
+    if not CanWriteToPluginsDir(Candidate) then begin
+      MsgBox('The selected Far Manager folder is not writable:' + #13#10 + Candidate + '\Plugins' + #13#10#13#10 +
+        'Deselect the plugins component, choose a writable copy, or run the installer with sufficient permissions.',
+        mbError, MB_OK);
+      Result := False;
+      exit;
+    end;
   end;
 
   FarDir := Candidate;
@@ -322,6 +364,11 @@ begin
       WTInfo := WTInfo + NewLine + NewLine;
     WTInfo := WTInfo + 'Windows Terminal settings:' + NewLine + Space +
       'Far profile set as default; startup and keybinding preferences configured';
+  end;
+  if WizardIsComponentSelected('plugins') then begin
+    if WTInfo <> '' then
+      WTInfo := WTInfo + NewLine + NewLine;
+    WTInfo := WTInfo + 'Far plugins:' + NewLine + Space + FarDir + '\Plugins';
   end;
   if WTInfo <> '' then
     WTInfo := WTInfo + NewLine + NewLine;

@@ -1,0 +1,110 @@
+FileCopyEx3 3.0.8.40 13.08.2015
+
+* UI improvements
+* Bugfix: incorrect handling of directories whose name ends with dot symbol
+  (http://forum.farmanager.com/viewtopic.php?p=126208#p126208)
+
+FileCopyEx3 3.0.7.38 16.11.2014
+
+* Use memory buffer 4MB by default for file operations
+* Fix use of plugin settings by two and more instances of the app
+  Thanks to Igor Yudintsev
+  (https://github.com/michaellukashov/filecopyex3/pull/21)
+  
+FileCopyEx3 3.0.6.35 10.10.2014
+
+* Improvement: add option for notifications on long operations complete using bass.dll
+  Thanks to Igor Yudintsev
+  (http://forum.farmanager.com/viewtopic.php?p=123000#p123000)
+* Improvement: show warning when trying to copy large file on disk having FAT filesystem
+  (http://forum.farmanager.com/viewtopic.php?p=123277#p123277)
+* Bugfix: fix copy to network share
+  Thanks to Igor Yudintsev
+  (https://github.com/michaellukashov/filecopyex3/pull/16)
+* Improvement: copy long (> 255 symbols) nested paths
+
+FileCopyEx3 3.0.5.29 01.09.2014
+
+* Bugfix: Unicode resource files were not correctly loaded
+  Thanks to Igor Yudintsev
+  (http://forum.farmanager.com/viewtopic.php?f=5&t=583&p=122045#p122045)
+  (https://github.com/michaellukashov/filecopyex3/pull/16)
+* Improvement: ShiftF5/F6 handling
+  (http://forum.farmanager.com/viewtopic.php?f=5&t=583&p=121935#p121838)
+* Bugfix: Settings --> Hotkeys --> "[] Bind Extended copy to F5/F6" option cannot be unset
+  (http://forum.farmanager.com/viewtopic.php?f=5&t=583&p=121873#p121838)
+* Bugfix: Prevent locking source directory
+  (http://forum.farmanager.com/viewtopic.php?f=5&t=583&p=121873#p121815)
+
+FileCopyEx3 3.0.4.23 25.08.2014
+
+* Fix issue #12: Cannot cancel copy process
+  (https://github.com/michaellukashov/filecopyex3/issues/12)
+* Bugfix: Key bindings settings were not stored
+* Fix issue #7: F5/F6 not working
+  (https://github.com/michaellukashov/filecopyex3/issues/7)
+
+FileCopyEx3 3.0.3.20 23.08.2014
+
+* Fix for corrupt non-ASCII characters in descript.ion after copying a file
+  Thanks to Igor Yudintsev
+  (https://github.com/michaellukashov/filecopyex3/pull/11)
+* Fix issue #8: Help is not working
+  (https://github.com/michaellukashov/filecopyex3/issues/8)
+  (http://forum.farmanager.com/viewtopic.php?p=120961#p120961)
+* Fix googlecode issue #12, github issue #10: Check if destination file exists
+  (https://code.google.com/p/filecopyex3/issues/detail?id=12)
+  (https://github.com/michaellukashov/filecopyex3/issues/10)
+
+FileCopyEx3 3.0.2.16 01.08.2014
+
+* Bugfix: "Copy file under cursor", "Move file under cursor" was not working
+* Fix issue #3: "Scanning directories" dialog is not correctly redrawed
+  (https://github.com/michaellukashov/filecopyex3/issues/3)
+* Fix issue #4: Wrong file mask handling
+  (https://github.com/michaellukashov/filecopyex3/issues/4)
+
+FileCopyEx3 3.0.1.14 28.07.2014
+
+* Fix issue #2: Scan folders dialog is not redrawed
+  (https://github.com/michaellukashov/filecopyex3/issues/2)
+* Fix issue #1: Error trying to allocate memory
+  (https://github.com/michaellukashov/filecopyex3/issues/1)
+
+FileCopyEx3 3.0.0.11 15.07.2014
+
+* Fix issue 4: Cursor jumps after copying files
+  (https://code.google.com/p/filecopyex3/issues/detail?id=4)
+* Fix issue 9: Cannot delete the file
+  (https://code.google.com/p/filecopyex3/issues/detail?id=9)
+* Fix issue 10: Dialog not redrawed
+  (https://code.google.com/p/filecopyex3/issues/detail?id=10)
+* Fix issue 11: Files locked after copy operation is canceled
+  (https://code.google.com/p/filecopyex3/issues/detail?id=11)
+* Fix issue 13: Files locked after copying
+  (https://code.google.com/p/filecopyex3/issues/detail?id=13)
+* Fix memory issues
+
+build 10
+* bugfix: setFileSizeAndTime2: opened handle was not closed
+  (http://forum.farmanager.com/viewtopic.php?f=5&t=583&p=112815&hilit=filecopyex#p114280)
+* fix memory issues
+
+build 9
++ добавлен перевод на испанский (автор - Mauro72)
++ сохранение всех параметров из расширенного диалога копирования
+
+build 8
++ Добавлено опциональное копирование времени создания, изменния и последнего доступа
+
+build 7
+* Quick&Dirty решение для создания макросов (файлы с ними создаются напрямую, без использования API)
+
+build 6
+* Плагин в Release-версии падал
+
+build 5
+* размеры файла форматируются с учетом системного разделителя
+
+build 4
+* Собран под Far3 API 
