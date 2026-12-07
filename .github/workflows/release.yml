@@ -3,23 +3,33 @@ name: Release installer
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to release, for example v1.0
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event.inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-release:
     name: Build installer and publish release
     runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Install Inno Setup 7
         shell: pwsh
@@ -31,7 +41,11 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^v\d+(\.\d+){1,3}([-+][0-9A-Za-z.-]+)?$') {
+            throw "Unsupported version tag '$tag'. Use forms such as v1.0 or v1.0.0."
+          }
+          $version = $tag -replace '^v', ''
           & powershell -NoProfile -ExecutionPolicy Bypass -File installer/build.ps1 -Version $version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -40,7 +54,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
           $asset = 'installer/out/Far_XIII-setup.exe'
           if (-not (Test-Path $asset)) { throw "Installer not found: $asset" }
 

@@ -119,7 +119,7 @@ The uninstaller intentionally does not remove or roll back:
 
 ## Releases
 
-GitHub Actions builds the installer for version tags matching `v*.*.*` and attaches `Far_XIII-setup.exe` to the corresponding GitHub Release.
+GitHub Actions builds the installer for pushed numeric version tags starting with `v` and attaches `Far_XIII-setup.exe` to the corresponding GitHub Release. Both short and full numeric versions are accepted, for example `v1.0` or `v1.0.0`.
 
 To publish a release, tag a commit and push the tag:
 
@@ -127,6 +127,8 @@ To publish a release, tag a commit and push the tag:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+The workflow can also be run manually from the GitHub Actions tab for an existing tag using the `workflow_dispatch` input.
 
 ## Building locally
 
