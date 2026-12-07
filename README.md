@@ -132,6 +132,16 @@ The workflow can also be run manually from the GitHub Actions tab for an existin
 
 ## Building locally
 
+Install Inno Setup 7 once, for example with winget:
+
+```powershell
+winget install --id JRSoftware.InnoSetup.7 --exact --version 7.1.1
+```
+
+Alternatively, download it from the official Inno Setup downloads page: https://jrsoftware.org/inno-setup/downloads
+
+Then clone and build:
+
 ```powershell
 git clone https://github.com/xthree-mods/Far_XIII.git
 cd Far_XIII
