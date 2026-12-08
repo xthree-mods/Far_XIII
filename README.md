@@ -9,7 +9,8 @@ A configurator for an existing **Far Manager 3 x64** installation. It installs X
 - automatically detects `Far.exe` or lets the user select its folder;
 - supports installed and portable copies of Far Manager 3;
 - exports a backup of the current Far configuration before importing colors;
-- imports `[XIII]_colors.farconfig`;
+- imports `[XIII]_colors.farconfig` and `[XIII]_options.farconfig`;
+- enables Far's Virtual Terminal renderer and disables the classic palette override;
 - adds a Far Manager profile to Windows Terminal through a JSON Fragment;
 - optionally sets the Far profile as the Windows Terminal `defaultProfile`;
 - configures Windows Terminal startup, clipboard, warning, and keybinding behavior;
@@ -31,7 +32,7 @@ SF Mono is **not** distributed with the installer. The Windows Terminal profile 
 3. Select the desired components:
    - Windows Terminal profile;
    - Windows Terminal settings;
-   - XIII color scheme;
+   - XIII color scheme and required Far options;
    - bundled plugins.
 4. Confirm or select the folder containing `Far.exe`.
 
@@ -50,6 +51,15 @@ Optional parameters:
 ```
 
 `/ALLOWRUNNINGFAR` bypasses the running-Far safety check and should only be used in controlled tests. A running Far instance can overwrite the imported settings when it exits or keep plugin DLLs locked.
+
+## Far configuration changes
+
+The colors component imports a small `[XIII]_options.farconfig` fragment before the XIII palette:
+
+- `Interface.VirtualTerminalRendering = 1` — enables **Options → Interface settings → Use Virtual Terminal for rendering**;
+- `Interface.SetPalette = 0` — disables **Options → Colors → Classic palette**, allowing the terminal color scheme to provide the palette.
+
+The installer exports the previous Far configuration to `%LOCALAPPDATA%\Far XIII\backups` before importing these files.
 
 ## Windows Terminal changes
 
@@ -112,7 +122,7 @@ The uninstaller removes:
 
 The uninstaller intentionally does not remove or roll back:
 
-- the imported Far color scheme;
+- the imported Far color scheme and Far interface options;
 - backup files;
 - global Windows Terminal `settings.json` changes.
 
@@ -161,6 +171,7 @@ The `installer/out` directory is ignored by git.
 assets/
   far/
     [XIII]_colors.farconfig
+    [XIII]_options.farconfig
     plugins/          # bundled x64 third-party plugins
   wt/
     Install-WTFragment.ps1

@@ -16,7 +16,7 @@ Useful silent-install parameters for testing:
 
 `/ALLOWRUNNINGFAR` bypasses the running-Far safety check and should only be used in controlled tests.
 
-Far Manager 3 uses `-import` and `-export` command-line switches. The installer exports a full `.farconfig` backup into `%LOCALAPPDATA%\Far XIII\backups` before importing the XIII colors.
+Far Manager 3 uses `-import` and `-export` command-line switches. The installer exports a full `.farconfig` backup into `%LOCALAPPDATA%\Far XIII\backups` before importing the XIII options/colors. The colors component also imports `assets/far/[XIII]_options.farconfig`, which sets `Interface.VirtualTerminalRendering=1` and `Interface.SetPalette=0`.
 
 Windows Terminal notes:
 

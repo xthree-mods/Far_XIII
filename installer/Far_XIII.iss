@@ -29,11 +29,12 @@ WelcomeLabel2=This will configure an existing Far Manager installation.%n%nThe i
 [Components]
 Name: "wt"; Description: "Add a Windows Terminal profile for Far Manager"; Types: full custom
 Name: "wtsettings"; Description: "Configure Windows Terminal defaults, keybindings, and the Far profile as default"; Types: full custom
-Name: "colors"; Description: "Import the XIII color scheme into Far Manager"; Types: full custom
+Name: "colors"; Description: "Import the XIII color scheme and required Far interface options"; Types: full custom
 Name: "plugins"; Description: "Copy bundled plugins into the selected Far Manager Plugins folder"; Types: full custom
 
 [Files]
 Source: "..\assets\far\[XIII]_colors.farconfig"; DestDir: "{app}\far"; Components: colors; Flags: ignoreversion
+Source: "..\assets\far\[XIII]_options.farconfig"; DestDir: "{app}\far"; Components: colors; Flags: ignoreversion
 Source: "..\assets\far\plugins\*"; DestDir: "{code:FarPluginsDir}"; Components: plugins; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\assets\wt\Install-WTFragment.ps1"; DestDir: "{app}\wt"; Components: wt wtsettings; Flags: ignoreversion
 Source: "..\assets\wt\Update-WTSettings.ps1"; DestDir: "{app}\wt"; Components: wtsettings; Flags: ignoreversion
@@ -454,6 +455,9 @@ begin
         'Import the XIII color scheme anyway?', mbConfirmation, MB_YESNO) = IDYES;
 
     if DoImport then begin
+      if not RunFarImport(ExpandConstant('{app}\far\[XIII]_options.farconfig')) then
+        MsgBox('Unable to apply the required Far interface options. Details are in the setup log.',
+          mbError, MB_OK);
       if not RunFarImport(ConfigFile) then
         MsgBox('Unable to import the XIII color scheme. Details are in the setup log.',
           mbError, MB_OK);
